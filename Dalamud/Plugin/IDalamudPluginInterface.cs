@@ -17,12 +17,14 @@ using Dalamud.Plugin.Ipc.Exceptions;
 using Dalamud.Plugin.Ipc.Internal;
 using Dalamud.Plugin.VersionInfo;
 
+using Microsoft.Extensions.DependencyInjection;
+
 namespace Dalamud.Plugin;
 
 /// <summary>
 /// This interface acts as an interface to various objects needed to interact with Dalamud and the game.
 /// </summary>
-public interface IDalamudPluginInterface : IServiceProvider
+public interface IDalamudPluginInterface : IServiceProvider, IServiceProviderIsService
 {
     /// <summary>
     /// Delegate for localization change with two-letter iso lang code.

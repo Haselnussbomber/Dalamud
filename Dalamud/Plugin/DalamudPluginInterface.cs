@@ -26,6 +26,8 @@ using Dalamud.Plugin.Ipc.Internal;
 using Dalamud.Plugin.VersionInfo;
 using Dalamud.Utility;
 
+using Microsoft.Extensions.DependencyInjection;
+
 using Serilog;
 
 namespace Dalamud.Plugin;
@@ -33,7 +35,7 @@ namespace Dalamud.Plugin;
 /// <summary>
 /// This class acts as an interface to various objects needed to interact with Dalamud and the game.
 /// </summary>
-internal sealed class DalamudPluginInterface : IDalamudPluginInterface, IDisposable
+internal sealed class DalamudPluginInterface : IDalamudPluginInterface, IServiceProviderIsService, IDisposable
 {
     private readonly LocalPlugin plugin;
     private readonly PluginConfigurations configs;
@@ -383,7 +385,30 @@ internal sealed class DalamudPluginInterface : IDalamudPluginInterface, IDisposa
     /// <inheritdoc/>
     public object? GetService(Type serviceType)
     {
-        return this.plugin.ServiceScope.GetService(serviceType);
+        if (serviceType == typeof(IDalamudPluginInterface) ||
+            serviceType == typeof(IServiceProvider) ||
+            serviceType == typeof(IServiceProviderIsService))
+            return this;
+
+        try
+        {
+            return this.plugin.ServiceScope.GetService(serviceType);
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    /// <inheritdoc/>
+    public bool IsService(Type serviceType)
+    {
+        if (serviceType == typeof(IDalamudPluginInterface) ||
+            serviceType == typeof(IServiceProvider) ||
+            serviceType == typeof(IServiceProviderIsService))
+            return true;
+
+        return this.plugin.ServiceScope.IsService(serviceType);
     }
 
     /// <inheritdoc/>

@@ -10,6 +10,8 @@ using System.Threading.Tasks;
 using Dalamud.Logging.Internal;
 using Dalamud.Plugin.Services;
 
+using Microsoft.Extensions.DependencyInjection;
+
 namespace Dalamud.IoC.Internal;
 
 // NOTE: Every await in this class has to use ConfigureAwait(false). IServiceProvider forces the scope's GetService to
@@ -225,6 +227,12 @@ internal class ServiceContainer : IServiceType
         return scopedObjects.FirstOrDefault(o => o.GetType().IsAssignableTo(serviceType))
                ?? throw new InvalidOperationException(
                    $"Requested type {serviceType.FullName ?? serviceType.Name} could not be found from {nameof(scopedObjects)}");
+    }
+
+    /// <inheritdoc cref="IServiceProviderIsService.IsService(Type)" />
+    public bool IsService(Type serviceType)
+    {
+        return this.InterfaceToTypeMap.ContainsKey(serviceType);
     }
 
     private async Task<object?> GetSingletonService(Type serviceType, bool tryGetInterface = true)

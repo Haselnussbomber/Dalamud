@@ -7,12 +7,14 @@ using System.Threading.Tasks;
 using Dalamud.Game;
 using Dalamud.Utility;
 
+using Microsoft.Extensions.DependencyInjection;
+
 namespace Dalamud.IoC.Internal;
 
 /// <summary>
 /// Container enabling the creation of scoped services.
 /// </summary>
-internal interface IServiceScope : IServiceProvider, IAsyncDisposable
+internal interface IServiceScope : IServiceProvider, IServiceProviderIsService, IAsyncDisposable
 {
     /// <summary>
     /// Register objects that may be injected to scoped services,
@@ -43,7 +45,7 @@ internal interface IServiceScope : IServiceProvider, IAsyncDisposable
 /// <summary>
 /// Implementation of a service scope.
 /// </summary>
-internal class ServiceScopeImpl : IServiceScope
+internal class ServiceScopeImpl : IServiceScope, IServiceProviderIsService
 {
     private readonly ServiceContainer container;
 
@@ -61,6 +63,12 @@ internal class ServiceScopeImpl : IServiceScope
     public object? GetService(Type serviceType)
     {
         return this.container.GetService(serviceType, this, []).ConfigureAwait(false).GetAwaiter().GetResult();
+    }
+
+    /// <inheritdoc/>
+    public bool IsService(Type serviceType)
+    {
+        return this.container.IsService(serviceType);
     }
 
     /// <inheritdoc/>
