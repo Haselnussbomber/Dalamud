@@ -162,7 +162,7 @@ internal sealed unsafe class Dx11Win32Backend : IWin32Backend
         ImGui.NewFrame();
         ImGuizmo.BeginFrame();
 
-        this.BuildUi?.Invoke();
+        this.BuildUi?.InvokeSafely();
 
         ImGui.Render();
 

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 
-using Dalamud.Game;
 using Dalamud.Game.Gui.ContextMenu;
 using Dalamud.Game.Gui.NamePlate;
+using Dalamud.Interface.ImGuiBackend.Delegates;
 using Dalamud.Plugin.Services;
 
 using Serilog;
@@ -149,6 +149,26 @@ internal static class EventHandlerExtensions
             try
             {
                 action(context, handlers);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Exception during raise of {handler}", action.Method);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Replacement for Invoke() on ImGuiBuildUiDelegate to catch exceptions that stop event propagation in case
+    /// of a thrown Exception inside an invocation.
+    /// </summary>
+    /// <param name="d">The ImGuiBuildUiDelegate in question.</param>
+    public static void InvokeSafely(this ImGuiBuildUiDelegate? d)
+    {
+        foreach (var action in Delegate.EnumerateInvocationList(d))
+        {
+            try
+            {
+                action();
             }
             catch (Exception ex)
             {
